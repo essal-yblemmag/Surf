@@ -878,6 +878,19 @@
   color: #1f9d55;
 }
 
+.panel__paste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.panel__paste textarea {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
 .marine-ref__err {
   color: #b33a1a !important;
 }

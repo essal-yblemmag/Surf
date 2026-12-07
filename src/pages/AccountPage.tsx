@@ -166,6 +166,8 @@ export default function AccountPage() {
   const [debugRows, setDebugRows] = useState<{ spot: Spot; text: string }[]>([]);
   const [schema, setSchema] = useState<{ stored: number; current: number } | null>(null);
   const [persistent, setPersistent] = useState<boolean | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -238,10 +240,23 @@ export default function AccountPage() {
   };
 
   const onImportFile = async (file: File) => {
+    // 10 MB of base64 photos takes a moment on a phone — say so, and report
+    // every failure (a silent no-op is indistinguishable from a broken button).
+    setMsg(`Reading ${file.name || 'file'} (${(file.size / 1e6).toFixed(1)} MB)…`);
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      const text = await file.text();
+      if (!text.trim()) throw new Error('the file is empty');
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new Error(
+          `not JSON — the picker returned ${file.size} bytes starting "${text.slice(0, 30).replace(/\s+/g, ' ')}"`,
+        );
+      }
       const list = (parsed as { spots?: unknown })?.spots ?? parsed;
       if (!isSpotArray(list)) throw new Error('not a SurfSpots backup file');
+      setMsg(`Importing ${list.length} spots…`);
       const n = await importSpots(list);
       const notes = (parsed as { notes?: Record<string, Record<string, ImageMark>> })?.notes;
       let noteSpots = 0;
@@ -257,6 +272,7 @@ export default function AccountPage() {
       const photos = (parsed as { photos?: PhotoExport[] })?.photos;
       let photoCount = 0;
       if (Array.isArray(photos)) {
+        setMsg(`Importing ${photos.length} photos…`);
         for (const p of photos) {
           if (!p?.spotId || !p.item?.id || typeof p.data !== 'string') continue;
           const b = await (await fetch(p.data)).blob();
@@ -281,6 +297,11 @@ export default function AccountPage() {
     } catch (e) {
       setMsg(`Import failed: ${e instanceof Error ? e.message : e}`);
     }
+  };
+
+  /** Paste-the-contents fallback: Android pickers often hand back an unreadable file. */
+  const importFromText = async (text: string) => {
+    await onImportFile(new File([text], 'pasted.json', { type: 'application/json' }));
   };
 
   return (
@@ -318,7 +339,10 @@ export default function AccountPage() {
           <input
             ref={fileRef}
             type="file"
-            accept="application/json"
+            /*
+             * No `accept`: Android's OneDrive/Files pickers report .json as
+             * octet-stream or no type at all, which greys the file out.
+             */
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -327,6 +351,36 @@ export default function AccountPage() {
             }}
           />
         </div>
+        <div className="panel__row">
+          <button className="btn btn--ghost" onClick={() => setPasteOpen((v) => !v)}>
+            {pasteOpen ? '▾' : '▸'} Import by pasting instead
+          </button>
+        </div>
+        {pasteOpen && (
+          <div className="panel__paste">
+            <p className="panel__hint">
+              If the file picker won't open the backup (common on phones), open the .json in a text app, select all,
+              copy, and paste it here.
+            </p>
+            <textarea
+              className="sheet__input"
+              rows={4}
+              placeholder='{"version":3,"spots":[…'
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+            />
+            <button
+              className="btn btn--primary"
+              disabled={!pasteText.trim()}
+              onClick={() => {
+                void importFromText(pasteText);
+                setPasteText('');
+              }}
+            >
+              Import pasted backup
+            </button>
+          </div>
+        )}
         <div className="panel__row">
           <button
             className="btn btn--dark"
