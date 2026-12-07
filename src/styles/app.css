@@ -878,6 +878,47 @@
   color: #1f9d55;
 }
 
+.syncbadge {
+  position: absolute;
+  top: -22px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 3px 10px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.syncbadge--error {
+  color: #b33a1a;
+}
+
+.syncbadge__spin {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: syncspin 0.8s linear infinite;
+}
+
+@keyframes syncspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syncbadge__spin {
+    animation-duration: 2.4s;
+  }
+}
+
 .panel__paste {
   display: flex;
   flex-direction: column;

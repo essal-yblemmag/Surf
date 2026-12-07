@@ -16,6 +16,20 @@ import { loadLandPolygons, isOnLand } from './landWater';
 import { isMock, mockConditions, mockScreen, mockTideFit } from './mock';
 
 const SCREEN_CONCURRENCY = 4;
+
+/**
+ * Crop pre-caching is latency-bound (several range requests per scene), so
+ * on a phone two workers left the connection mostly idle. Browsers cap
+ * concurrent connections per host at six anyway; back off only on a
+ * connection that says it is slow or metered.
+ */
+function cacheConcurrency(): number {
+  const c = (navigator as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+  if (c?.saveData) return 2;
+  if (c?.effectiveType === '2g' || c?.effectiveType === 'slow-2g') return 2;
+  if (c?.effectiveType === '3g') return 4;
+  return 6;
+}
 const PERSIST_EVERY = 8;
 /** Look for newly published scenes at most this often. */
 const REFRESH_MS = 12 * 3600e3;
@@ -278,7 +292,7 @@ async function runCropCache(spot: Spot, e: Entry, lastSearchIso: string): Promis
       if (e.state.cacheDone % 3 === 0 || e.state.cacheDone === kept.length) notify(e);
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all(Array.from({ length: cacheConcurrency() }, worker));
   if (demoted) {
     recount(e);
     notify(e);
@@ -397,6 +411,7 @@ async function runWhenFree(spot: Spot): Promise<void> {
  * stage on the run this kicks off.
  */
 export async function addUserPhoto(spot: Spot, item: SatItem, blob: Blob): Promise<void> {
+  void import('./autoSync').then((m) => m.scheduleSync());
   await saveCropBlob(spot.id, item.id, blob);
   const stored = (await loadImagery(spot.id)) ?? {
     updatedAt: new Date().toISOString(),
@@ -432,6 +447,10 @@ export async function setItemSurfline(spot: Spot, itemId: string, data: SatItem[
 }
 
 export async function removeUserPhoto(spot: Spot, itemId: string): Promise<void> {
+  // Tombstone first: without it the other device would re-add the photo.
+  const { noteDeleted } = await import('./syncRunner');
+  await noteDeleted('photos', itemId);
+  void import('./autoSync').then((m) => m.scheduleSync());
   await del(K.photo(spot.id, itemId));
   const stored = await loadImagery(spot.id);
   if (stored) {

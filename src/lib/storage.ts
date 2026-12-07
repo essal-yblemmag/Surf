@@ -236,8 +236,11 @@ export async function saveMark(spotId: string, itemId: string, mark: ImageMark):
   const all = await loadMarks(spotId);
   const merged: ImageMark = { ...all[itemId], ...mark };
   if (!merged.star && !merged.note?.trim()) delete all[itemId];
-  else all[itemId] = { star: merged.star || undefined, note: merged.note?.trim() || undefined };
+  // Stamped so the newer of two devices' edits wins when syncing.
+  else all[itemId] = { star: merged.star || undefined, note: merged.note?.trim() || undefined, updatedAt: new Date().toISOString() };
   await saveAllMarks(spotId, all);
+  const { scheduleSync } = await import('./autoSync');
+  scheduleSync();
   return all;
 }
 

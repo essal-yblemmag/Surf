@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
+import { SyncBadge } from './SyncBadge';
 
 const TABS = [
   {
@@ -41,6 +42,7 @@ export function TabBar() {
   if (pathname.startsWith('/spot/')) return null;
   return (
     <nav className="tabbar">
+      <SyncBadge />
       {TABS.map((t) => (
         <NavLink key={t.to} to={t.to} className={({ isActive }) => `tabbar__item${isActive ? ' is-active' : ''}`} end={t.to === '/'}>
           {t.icon}

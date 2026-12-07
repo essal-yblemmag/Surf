@@ -149,6 +149,8 @@ export interface TideFit {
 export interface ImageMark {
   star?: boolean;
   note?: string;
+  /** Last edit, ISO — lets the sync keep the newer of two devices' versions. */
+  updatedAt?: string;
 }
 
 export type SortMode = 'date' | 'swell' | 'energy' | 'period' | 'tide' | 'windspeed' | 'winddir';

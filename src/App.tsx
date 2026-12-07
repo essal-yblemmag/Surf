@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { SpotsProvider } from './lib/spotStore';
+import { startAutoSync } from './lib/autoSync';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TabBar } from './components/TabBar';
 import HomePage from './pages/HomePage';
@@ -10,6 +12,8 @@ import DayPage from './pages/DayPage';
 
 // HashRouter so a static host (or file://) never needs URL rewrites.
 export default function App() {
+  // Sync on start, on returning to the app, and after edits settle.
+  useEffect(() => startAutoSync(), []);
   return (
     <SpotsProvider>
       <HashRouter>

@@ -5,6 +5,7 @@ import {
   purgeSpotData, requestPersistentStorage,
 } from './storage';
 import { noteDeleted } from './syncRunner';
+import { scheduleSync } from './autoSync';
 
 export const SPOT_LIMIT = 50;
 
@@ -83,6 +84,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
         created = { ...s, type: 'surf', secret: true, id: newId(), createdAt: new Date().toISOString() };
         const next = [...prev, created];
         void saveSpots(next);
+        scheduleSync();
         return next;
       });
       if (err) throw err;
@@ -99,6 +101,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
     setSpots((prev) => {
       const next = prev.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: stamp() } : s));
       void saveSpots(next);
+      scheduleSync();
       return next;
     });
   }, []);
@@ -108,6 +111,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
     setSpots((prev) => {
       const next = prev.map((s) => (set.has(s.id) ? { ...s, ...patch, updatedAt: stamp() } : s));
       void saveSpots(next);
+      scheduleSync();
       return next;
     });
   }, []);
@@ -119,6 +123,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
       const seen = new Set(ordered.map((s) => s.id));
       const next = [...ordered, ...prev.filter((s) => !seen.has(s.id))];
       void saveSpots(next);
+      scheduleSync();
       return next;
     });
   }, []);
@@ -127,6 +132,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
     setSpots((prev) => {
       const next = prev.filter((s) => s.id !== id);
       void saveSpots(next);
+      scheduleSync();
       return next;
     });
     // Remember the deletion, or the next sync would restore the spot from
@@ -144,6 +150,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
       if (fresh.length === 0) return prev;
       const next = [...prev, ...fresh];
       void saveSpots(next);
+      scheduleSync();
       return next;
     });
     return added;
