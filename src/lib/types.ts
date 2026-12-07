@@ -27,6 +27,8 @@ export interface Spot {
   /** Surfline spot id (24-hex) this spot corresponds to — set by the user via search. */
   surflineSpotId?: string;
   surflineSpotName?: string;
+  /** Last edit on any device, ISO — the merge keeps the newer of two copies. */
+  updatedAt?: string;
 }
 
 export interface ScreenResult {

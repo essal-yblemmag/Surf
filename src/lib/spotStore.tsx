@@ -4,6 +4,7 @@ import {
   loadSpots, saveSpots, migrate, wasSeeded, markSeeded,
   purgeSpotData, requestPersistentStorage,
 } from './storage';
+import { noteDeleted } from './syncRunner';
 
 export const SPOT_LIMIT = 50;
 
@@ -91,9 +92,12 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // Stamping edits lets the merge pick the newer of two devices' versions.
+  const stamp = () => new Date().toISOString();
+
   const updateSpot = useCallback(async (id: string, patch: SpotPatch) => {
     setSpots((prev) => {
-      const next = prev.map((s) => (s.id === id ? { ...s, ...patch } : s));
+      const next = prev.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: stamp() } : s));
       void saveSpots(next);
       return next;
     });
@@ -102,7 +106,7 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
   const updateMany = useCallback(async (ids: string[], patch: SpotPatch) => {
     const set = new Set(ids);
     setSpots((prev) => {
-      const next = prev.map((s) => (set.has(s.id) ? { ...s, ...patch } : s));
+      const next = prev.map((s) => (set.has(s.id) ? { ...s, ...patch, updatedAt: stamp() } : s));
       void saveSpots(next);
       return next;
     });
@@ -125,6 +129,9 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
       void saveSpots(next);
       return next;
     });
+    // Remember the deletion, or the next sync would restore the spot from
+    // the other device's copy.
+    void noteDeleted('spots', id);
     await purgeSpotData(id);
   }, []);
 

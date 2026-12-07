@@ -25,6 +25,8 @@ import type { ImageMark } from '../lib/types';
 import { getPipelineSnapshot, rerunPipeline } from '../lib/spotPipeline';
 import { getSkyfiKey, setSkyfiKey, getSkyfiProxy, setSkyfiProxy } from '../lib/skyfi';
 import { getSurflineToken, setSurflineToken, searchSurflineSpots, fetchSurflineSwells } from '../lib/surfline';
+import * as gh from '../lib/githubSync';
+import { syncNow, lastSync } from '../lib/syncRunner';
 
 function SurflineTokenField() {
   const [token, setToken] = useState(getSurflineToken());
@@ -140,6 +142,86 @@ function SkyfiProxyField({ onSaved }: { onSaved: () => void }) {
           ? 'SkyFi blocks direct browser calls, so the hosted app needs a small proxy of your own (serverless/skyfi-proxy/worker.js). Leave this empty and the SkyFi check simply stays hidden here.'
           : 'This computer proxies SkyFi through the dev server — nothing to set.'}
       </p>
+    </>
+  );
+}
+
+/** Sync across devices through a private GitHub repository. */
+function SyncPanel() {
+  const [token, setTokenInput] = useState(gh.getToken());
+  const [repo, setRepoInput] = useState(gh.getRepo());
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const last = lastSync();
+
+  const save = () => {
+    gh.setToken(token);
+    gh.setRepo(repo);
+    setMsg('Saved. Press "Check access" to confirm.');
+  };
+
+  const check = async () => {
+    setMsg('Checking…');
+    try {
+      setMsg(`✅ ${await gh.checkAccess()}`);
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    }
+  };
+
+  const run = async () => {
+    setBusy(true);
+    try {
+      const r = await syncNow(setMsg);
+      setMsg(`✅ Synced — ${r.summary}`);
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <p className="panel__hint">
+        Keeps your spots, stars, notes and attached photos the same on every device, through a private repository you
+        own. Satellite imagery is not synced — each device rebuilds it, which is why opening a spot the first time takes
+        a minute. The token stays on this device.
+      </p>
+      <div className="panel__row">
+        <input
+          className="sheet__input skyfi-key"
+          placeholder="owner/repo  (e.g. essal-yblemmag/surf-data)"
+          value={repo}
+          onChange={(e) => setRepoInput(e.target.value)}
+        />
+      </div>
+      <div className="panel__row">
+        <input
+          className="sheet__input skyfi-key"
+          type="password"
+          placeholder="github_pat_… (fine-grained token, Contents: read & write)"
+          value={token}
+          onChange={(e) => setTokenInput(e.target.value)}
+        />
+        <button className="btn btn--primary" onClick={save}>
+          Save
+        </button>
+      </div>
+      <div className="panel__row">
+        <button className="btn btn--dark" onClick={() => void check()} disabled={busy}>
+          Check access
+        </button>
+        <button className="btn btn--primary" onClick={() => void run()} disabled={busy || !gh.syncConfigured()}>
+          {busy ? 'Syncing…' : 'Sync now'}
+        </button>
+      </div>
+      {last && !msg && (
+        <p className="panel__hint">
+          Last sync {new Date(last.at).toLocaleString()} — {last.summary}
+        </p>
+      )}
+      {msg && <p className="panel__msg">{msg}</p>}
     </>
   );
 }
@@ -393,6 +475,11 @@ export default function AccountPage() {
           </button>
         </div>
         {msg && <p className="panel__msg">{msg}</p>}
+      </section>
+
+      <section className="panel">
+        <h2>Sync across devices</h2>
+        <SyncPanel />
       </section>
 
       <section className="panel">
