@@ -1,0 +1,29 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# The user's own data exports (spots, notes, Google Earth photos) — personal,
+# large, and already backed up by OneDrive. Never in the repository.
+_backup/
+
+# Reference screenshots and imagery scratch folders kept locally only.
+GoogleEarth_Esri_Imagery/
+Screenshot_*.jpg
+
+# Secrets: API keys/tokens live in the browser's storage, never on disk here.
+.env
+.env.*
+!.env.example
+*.token
+.surfline_token
+
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

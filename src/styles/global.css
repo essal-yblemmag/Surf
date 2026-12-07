@@ -1,0 +1,67 @@
+/* Daylight theme — readable on a phone in beach sunlight (user choice 2026-09-19). */
+:root {
+  --bg: #f4f1ea;
+  --bg-elevated: #ffffff;
+  --card: #ffffff;
+  --card-2: #eceae3;
+  --border: #d9d4c7;
+  --accent: #0f6fb6;
+  /* soft tint of the accent, for active chips/tabs (text on it = --accent) */
+  --accent-dim: rgb(15 111 182 / 0.12);
+  --danger: #d64545;
+  --warn: #b8860b;
+  --text: #10233a;
+  --muted: #5f6b7a;
+  --radius: 14px;
+  --tabbar-h: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #e6e2d9;
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+.app-frame {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 30px rgb(0 0 0 / 0.12);
+}
+
+.app-content {
+  flex: 1;
+  padding-bottom: var(--tabbar-h);
+  display: flex;
+  flex-direction: column;
+}

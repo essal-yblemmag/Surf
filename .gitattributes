@@ -1,0 +1,6 @@
+# Keep LF in the repository (the Linux build runner reads these files);
+# Windows checkouts still get CRLF locally via core.autocrlf.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.svg text eol=lf

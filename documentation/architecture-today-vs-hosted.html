@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SurfSpots on Two Devices</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #fffdf8;
+    --text: #10233a;
+    --muted: #5d6b7c;
+    --line: #d9d3c6;
+    --accent: #0f6fb6;
+    --accent-soft: #dcebf7;
+    --device: #e9f0f5;
+    --cloud: #e6f3ec;
+    --cloud-ink: #1f6b45;
+    --ext: #f6ecdc;
+    --ext-ink: #8a5a12;
+    --warn: #b33a1a;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1a26; --paper: #16232f; --text: #e8eef4; --muted: #9fb0c0; --line: #2d3d4d;
+      --accent: #6fb4e8; --accent-soft: #1f3a52; --device: #1b2b3a; --cloud: #15302a; --cloud-ink: #7fd3a8;
+      --ext: #332a1a; --ext-ink: #e3b66b; --warn: #ff8a6a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1a26; --paper: #16232f; --text: #e8eef4; --muted: #9fb0c0; --line: #2d3d4d;
+    --accent: #6fb4e8; --accent-soft: #1f3a52; --device: #1b2b3a; --cloud: #15302a; --cloud-ink: #7fd3a8;
+    --ext: #332a1a; --ext-ink: #e3b66b; --warn: #ff8a6a;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15.5px; line-height: 1.55; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 22px 72px; display: flex; flex-direction: column; gap: 44px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 0 0 6px; text-wrap: balance; font-weight: 600; }
+  .lede, p { max-width: 64ch; margin: 0; }
+  .lede { color: var(--muted); font-size: 16.5px; }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 12px; overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; min-width: 560px; font-family: var(--sans); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; max-width: 70ch; }
+  svg text { fill: var(--text); font-size: 13px; }
+  svg .t-mono { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+  svg .t-muted { fill: var(--muted); font-size: 12px; }
+  svg .t-head { font-weight: 600; font-size: 13.5px; }
+  svg .t-small { font-size: 11.5px; }
+  svg .device { fill: var(--device); stroke: var(--line); }
+  svg .store { fill: var(--accent-soft); stroke: var(--accent); }
+  svg .cloud { fill: var(--cloud); stroke: var(--cloud-ink); }
+  svg .cloud + text, svg .cloud-ink { fill: var(--cloud-ink); }
+  svg .ext { fill: var(--ext); stroke: var(--ext-ink); }
+  svg .ext-ink { fill: var(--ext-ink); }
+  svg .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#head); }
+  svg .arrow.sync { stroke: var(--cloud-ink); stroke-width: 2; marker-end: url(#head-green); }
+  svg .arrow.manual { stroke-dasharray: 5 4; }
+  svg .arrow.blocked { stroke: var(--warn); stroke-dasharray: 3 4; marker-end: none; }
+  svg .warn-ink { fill: var(--warn); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  td.mono { font-family: var(--mono); font-size: 12.5px; }
+  .wrap { overflow-x: auto; }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill.yes { color: var(--cloud-ink); border-color: var(--cloud-ink); }
+  .pill.no { color: var(--muted); }
+  ol.steps { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 12px; counter-reset: s; }
+  ol.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  ol.steps li::before { counter-increment: s; content: counter(s); font-family: var(--mono); font-size: 13px; font-weight: 500; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  ol.steps b { display: block; margin-bottom: 2px; }
+  ol.steps small { color: var(--muted); font-size: 13px; }
+  .who { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .note { background: var(--paper); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14.5px; max-width: 70ch; }
+  @media (max-width: 640px) { h1 { font-size: 25px; } main { padding: 28px 16px 56px; gap: 34px; } }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <div class="eyebrow">SurfSpots · PC at home, phone on the road</div>
+    <h1>Where the app and your data live — today, and after hosting + OneDrive sync</h1>
+    <p class="lede">Three things to keep apart: the <b>app</b> (the code), each device's <b>working store</b> (fast, local, big), and the small set of things that are truly yours — spots, stars, notes, photos — which is what needs to travel.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">Figure 1</div>
+    <h2>Today: one PC, one browser, one address</h2>
+    <figure>
+      <svg viewBox="0 0 860 330" role="img" aria-label="Today's setup: the app runs from the dev server on the PC; data lives in the browser; backup is a manual export to OneDrive; the phone cannot reach it.">
+        <defs>
+          <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5d6b7c"/></marker>
+          <marker id="head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f6b45"/></marker>
+        </defs>
+        <!-- PC -->
+        <rect class="device" x="20" y="30" width="400" height="250" rx="14"/>
+        <text class="t-head" x="36" y="56">Your PC (Windows)</text>
+        <text class="t-mono" x="36" y="74">C:\…\Surfspot App  ·  npm run dev</text>
+        <rect class="store" x="36" y="92" width="170" height="54" rx="8"/>
+        <text class="t-head" x="48" y="114">Vite dev server</text>
+        <text class="t-mono" x="48" y="132">localhost:5173</text>
+        <rect class="store" x="234" y="92" width="170" height="54" rx="8"/>
+        <text class="t-head" x="246" y="114">Browser tab</text>
+        <text class="t-mono" x="246" y="132">the app, running</text>
+        <path class="arrow" d="M206 119 H232"/>
+        <rect class="store" x="234" y="170" width="170" height="92" rx="8"/>
+        <text class="t-head" x="246" y="192">Browser storage</text>
+        <text class="t-small" x="246" y="210">spots · stars · notes · photos</text>
+        <text class="t-small" x="246" y="226">swell/wind/tide per image</text>
+        <text class="t-small" x="246" y="242">satellite crops (~550 MB)</text>
+        <text class="t-mono" x="246" y="257">IndexedDB, tied to localhost:5173</text>
+        <path class="arrow" d="M319 148 V168"/>
+        <path class="arrow" d="M319 168 V150" style="marker-end:none"/>
+        <!-- OneDrive backup -->
+        <rect class="cloud" x="470" y="200" width="170" height="80" rx="10"/>
+        <text class="t-head cloud-ink" x="482" y="224">OneDrive</text>
+        <text class="t-mono" x="482" y="242">_backup\surfspots-…json</text>
+        <text class="t-small" x="482" y="262">manual export / import</text>
+        <path class="arrow manual" d="M406 216 H468"/>
+        <!-- external -->
+        <rect class="ext" x="470" y="30" width="370" height="140" rx="10"/>
+        <text class="t-head ext-ink" x="482" y="54">Internet services (read on demand)</text>
+        <text class="t-small" x="482" y="78">Earth Search catalogue + Sentinel-2 files on AWS</text>
+        <text class="t-small" x="482" y="98">Open-Meteo: ERA5 waves, partitions, wind, sea level</text>
+        <text class="t-small" x="482" y="118">SkyFi archive check (through the dev server's proxy)</text>
+        <text class="t-mono" x="482" y="150">all free · no account except SkyFi</text>
+        <path class="arrow" d="M406 110 H468"/>
+        <!-- phone blocked -->
+        <rect class="device" x="690" y="200" width="150" height="80" rx="14"/>
+        <text class="t-head" x="704" y="224">Your phone</text>
+        <text class="t-small warn-ink" x="704" y="246">can't reach</text>
+        <text class="t-small warn-ink" x="704" y="262">localhost:5173</text>
+        <path class="arrow blocked" d="M690 240 H650"/>
+        <text class="t-mono" x="20" y="312">Every line here is a request made by your browser; nothing of yours is stored anywhere but the blue box.</text>
+      </svg>
+      <figcaption>The dev server only serves the code; it never sees your data. The blue "Browser storage" box is the only copy of everything, and it belongs to that one browser profile at that one address — which is why a different port or browser looks empty, and why the phone is out of the picture entirely.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">Figure 2</div>
+    <h2>After: the app on GitHub Pages, your data synced through OneDrive</h2>
+    <figure>
+      <svg viewBox="0 0 860 470" role="img" aria-label="After: GitHub Pages serves the app to both PC and phone; each device keeps its own working store; a sync file in OneDrive carries spots, stars, notes and photos between them; satellite crops are rebuilt per device.">
+        <!-- GitHub Pages -->
+        <rect class="cloud" x="300" y="20" width="260" height="78" rx="10"/>
+        <text class="t-head cloud-ink" x="314" y="44">GitHub Pages (free hosting)</text>
+        <text class="t-mono" x="314" y="62">https://lasse….github.io/surfspots</text>
+        <text class="t-small" x="314" y="82">same app code, one address for every device</text>
+        <!-- PC -->
+        <rect class="device" x="20" y="150" width="330" height="200" rx="14"/>
+        <text class="t-head" x="36" y="176">PC at home — browser</text>
+        <rect class="store" x="36" y="192" width="298" height="60" rx="8"/>
+        <text class="t-head" x="48" y="213">Yours (synced)</text>
+        <text class="t-small" x="48" y="232">spots · stars · notes · photos · swell reference points</text>
+        <rect class="store" x="36" y="266" width="298" height="68" rx="8" style="stroke-dasharray:4 3"/>
+        <text class="t-head" x="48" y="287">Working cache (rebuilt per device)</text>
+        <text class="t-small" x="48" y="306">satellite crops · conditions per image</text>
+        <text class="t-mono" x="48" y="324">re-downloads as you open spots</text>
+        <!-- Phone -->
+        <rect class="device" x="510" y="150" width="330" height="200" rx="14"/>
+        <text class="t-head" x="526" y="176">Phone on a trip — installed web app</text>
+        <rect class="store" x="526" y="192" width="298" height="60" rx="8"/>
+        <text class="t-head" x="538" y="213">Yours (synced)</text>
+        <text class="t-small" x="538" y="232">spots · stars · notes · photos · swell reference points</text>
+        <rect class="store" x="526" y="266" width="298" height="68" rx="8" style="stroke-dasharray:4 3"/>
+        <text class="t-head" x="538" y="287">Working cache (rebuilt per device)</text>
+        <text class="t-small" x="538" y="306">only the spots you open · ~15 MB each</text>
+        <text class="t-mono" x="538" y="324">do the first open on Wi-Fi</text>
+        <!-- app download arrows -->
+        <path class="arrow" d="M330 98 L185 148"/>
+        <path class="arrow" d="M530 98 L675 148"/>
+        <text class="t-mono" x="150" y="128">loads the app</text>
+        <text class="t-mono" x="600" y="128">loads the app</text>
+        <!-- OneDrive sync -->
+        <rect class="cloud" x="300" y="380" width="260" height="70" rx="10"/>
+        <text class="t-head cloud-ink" x="314" y="404">OneDrive — your 100 GB</text>
+        <text class="t-mono" x="314" y="422">Apps/SurfSpots/surfspots-sync.json</text>
+        <text class="t-small" x="314" y="440">+ photos as files · ~10 MB today</text>
+        <path class="arrow sync" d="M185 350 V415 H298"/>
+        <path class="arrow sync" d="M298 415 H185 V352" style="marker-end:url(#head-green)"/>
+        <path class="arrow sync" d="M675 350 V415 H562"/>
+        <path class="arrow sync" d="M562 415 H675 V352"/>
+        <text class="t-mono cloud-ink" x="60" y="400">sync both ways</text>
+        <text class="t-mono cloud-ink" x="60" y="416">on open · after edits</text>
+        <text class="t-mono cloud-ink" x="690" y="400">sync both ways</text>
+        <text class="t-mono cloud-ink" x="690" y="416">merge by timestamp</text>
+        <!-- external services (right of GitHub) -->
+        <rect class="ext" x="600" y="20" width="240" height="78" rx="10"/>
+        <text class="t-head ext-ink" x="612" y="44">Same internet services</text>
+        <text class="t-small" x="612" y="62">Earth Search · AWS · Open-Meteo</text>
+        <text class="t-small" x="612" y="82">SkyFi via a free Cloudflare Worker</text>
+        <!-- Microsoft sign-in -->
+        <rect class="ext" x="20" y="20" width="240" height="78" rx="10"/>
+        <text class="t-head ext-ink" x="32" y="44">Microsoft sign-in (once per device)</text>
+        <text class="t-small" x="32" y="62">the Azure "app registration" is just</text>
+        <text class="t-small" x="32" y="82">the permission slip that allows this</text>
+      </svg>
+      <figcaption>Both devices load the same app from GitHub and keep the same two kinds of storage. Only the small "Yours" box travels, via a sync file in your OneDrive that the app reads and writes itself. The big working cache is deliberately not synced — satellite crops come from AWS for free whenever a device needs them, so there is nothing to copy.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">What goes where</div>
+    <h2>Every kind of data, and whether it travels</h2>
+    <div class="wrap">
+    <table>
+      <thead><tr><th>Data</th><th>Size (yours)</th><th>Lives in</th><th>Synced via OneDrive</th><th>If lost</th></tr></thead>
+      <tbody>
+        <tr><td>Spots (position, name, folder, wind sector, swell reference point)</td><td class="mono">~50 KB</td><td>each device + sync file</td><td><span class="pill yes">yes</span></td><td>irreplaceable — synced</td></tr>
+        <tr><td>Stars and notes</td><td class="mono">~20 KB</td><td>each device + sync file</td><td><span class="pill yes">yes</span></td><td>irreplaceable — synced</td></tr>
+        <tr><td>Your photos (Google Earth grabs)</td><td class="mono">~8 MB · 40 photos</td><td>each device + OneDrive files</td><td><span class="pill yes">yes</span></td><td>irreplaceable — synced</td></tr>
+        <tr><td>Swell / wind / tide per image</td><td class="mono">~5 MB</td><td>each device</td><td><span class="pill no">no</span></td><td>refetched from Open-Meteo (uses quota)</td></tr>
+        <tr><td>Satellite crops</td><td class="mono">~550 MB</td><td>each device</td><td><span class="pill no">no</span></td><td>re-downloaded from AWS, free, ~15 MB per spot</td></tr>
+        <tr><td>Preferences (map view, zoom, clarity, collapsed folders)</td><td class="mono">&lt; 1 KB</td><td>each device</td><td><span class="pill no">no</span></td><td>set again in two taps</td></tr>
+        <tr><td>SkyFi API key</td><td class="mono">—</td><td>each device</td><td><span class="pill no">no</span></td><td>paste again on the phone</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">A trip, day by day</div>
+    <h2>How it feels in use</h2>
+    <figure>
+      <svg viewBox="0 0 860 150" role="img" aria-label="Timeline: at home on the PC, sync happens on close; on the phone during the trip stars and photos sync as you add them; back home the PC opens with everything.">
+        <line x1="40" y1="70" x2="820" y2="70" stroke="#d9d3c6" stroke-width="2"/>
+        <circle cx="100" cy="70" r="9" fill="#0f6fb6"/>
+        <circle cx="330" cy="70" r="9" fill="#1f6b45"/>
+        <circle cx="560" cy="70" r="9" fill="#1f6b45"/>
+        <circle cx="780" cy="70" r="9" fill="#0f6fb6"/>
+        <text class="t-head" x="100" y="40" text-anchor="middle">Home, PC</text>
+        <text class="t-small" x="100" y="100" text-anchor="middle">add spots, pick swell points</text>
+        <text class="t-mono" x="100" y="118" text-anchor="middle">synced as you go</text>
+        <text class="t-head" x="330" y="40" text-anchor="middle">Arrive, phone</text>
+        <text class="t-small" x="330" y="100" text-anchor="middle">open the app on hotel Wi-Fi</text>
+        <text class="t-mono" x="330" y="118" text-anchor="middle">spots appear · crops load per spot</text>
+        <text class="t-head" x="560" y="40" text-anchor="middle">Surf week, phone</text>
+        <text class="t-small" x="560" y="100" text-anchor="middle">star the days that fired, write notes</text>
+        <text class="t-mono" x="560" y="118" text-anchor="middle">each change synced when online</text>
+        <text class="t-head" x="780" y="40" text-anchor="middle">Home, PC</text>
+        <text class="t-small" x="780" y="100" text-anchor="middle">open the app — stars and notes are there</text>
+        <text class="t-mono" x="780" y="118" text-anchor="middle">nothing to export or import</text>
+      </svg>
+      <figcaption>Offline on the beach is fine: the phone shows what it already has and queues your stars and notes; they go up next time it sees Wi-Fi. If both devices edit the same note while apart, the newer edit wins and the older is kept in the note's history.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">Setup</div>
+    <h2>What has to happen once — and who does it</h2>
+    <ol class="steps">
+      <li><div><b>GitHub account and an empty repository</b> <span class="who">you · 5 min</span><br><small>Free. The app's source is pushed there; a built-in GitHub action publishes it to GitHub Pages on every change. The repository can be private; the published page is public but unguessable — and it holds no data of yours, only the app.</small></div></li>
+      <li><div><b>Enable GitHub Pages on the repository</b> <span class="who">you · 1 click, I'll point to it</span><br><small>Gives the app its permanent address. HTTPS is automatic, which is what lets the phone "install" it to the home screen.</small></div></li>
+      <li><div><b>Azure app registration</b> <span class="who">you · 10 min at portal.azure.com, I'll script the clicks</span><br><small>Free, no subscription or card. You sign in with your Microsoft account and register "SurfSpots" as an app allowed to ask for sign-in and <em>Files.ReadWrite.AppFolder</em> — access to one folder of your OneDrive, nothing else. You get a client ID (not a secret) that goes into the app.</small></div></li>
+      <li><div><b>Cloudflare Worker for the SkyFi check</b> <span class="who">optional · you create a free account, I write the worker</span><br><small>GitHub Pages can't run the proxy the dev server provides. A 20-line worker on Cloudflare's free tier does the same job. Skip it if you don't use the SkyFi check on the phone.</small></div></li>
+      <li><div><b>Sign in on each device, once</b> <span class="who">you · 30 s</span><br><small>Account page → "Connect OneDrive". From then on syncing is automatic; the Account page shows "last synced 2 min ago" and a "Sync now" button.</small></div></li>
+    </ol>
+    <p class="note">The dev server on your PC keeps working exactly as now for development; the hosted copy is what you use day to day on both devices. Your current data moves over by connecting OneDrive on the PC first — it uploads, and the phone picks it up.</p>
+  </section>
+</main>
+</body>
+</html>
