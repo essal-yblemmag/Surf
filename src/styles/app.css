@@ -1532,6 +1532,14 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  /* "W 3.4 m/s" and the "WIND SEA:" caption each wrapped to two lines on a
+     phone, inflating the whole block. Keep every stat on one line. */
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cond__stat > b {
+  white-space: nowrap;
 }
 
 .cond__total {
@@ -1544,6 +1552,35 @@
   font-weight: 800;
   letter-spacing: 0.8px;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Phone: shrink the type a little rather than let anything wrap. */
+@media (max-width: 420px) {
+  .cond__row {
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 2px;
+  }
+
+  .cond__key {
+    font-size: 10.5px;
+    letter-spacing: 0.3px;
+  }
+
+  .cond__stat {
+    gap: 5px;
+  }
+
+  .qbadge {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+
+  .src-tag {
+    font-size: 8px;
+  }
 }
 
 .cond__datum {
@@ -3037,6 +3074,43 @@
   margin-top: 10px;
 }
 
+/*
+ * Phone: squeeze the vertical gaps below the image so the filters, slider,
+ * filmstrip and transport all fit on one screen with the picture.
+ */
+@media (max-width: 420px) {
+  .page--spot {
+    padding: 10px 12px 20px;
+    gap: 7px;
+  }
+
+  .sat {
+    gap: 7px;
+  }
+
+  .filterbar {
+    gap: 6px 8px;
+  }
+
+  .scrubber {
+    gap: 2px;
+    padding: 0 2px 4px;
+  }
+
+  .scrubber__controls {
+    margin-top: 6px;
+    gap: 8px;
+  }
+
+  .strip {
+    margin-top: 5px;
+  }
+
+  .tidecurve {
+    padding: 4px 10px;
+  }
+}
+
 .ctl {
   width: 44px;
   height: 44px;
@@ -3057,6 +3131,19 @@
   height: 56px;
   background: var(--accent);
   color: #ffffff;
+}
+
+/* Declared after the base sizes so these win on a phone. */
+@media (max-width: 420px) {
+  .ctl {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ctl--play {
+    width: 50px;
+    height: 50px;
+  }
 }
 
 .ctl--cal {
