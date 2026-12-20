@@ -1,7 +1,7 @@
 import type { ImageConditions } from '../lib/types';
 import type { SurflineSwells } from '../lib/surfline';
 import { periodColorOnImage as periodColor, WIND_COLOR, WINDSEA_COLOR } from '../lib/colors';
-import { kmhToMs } from '../lib/geo';
+import { kmhToMs, angularDistance } from '../lib/geo';
 
 const RING_R = 40;
 /**
@@ -126,9 +126,19 @@ export function CompassOverlay({ cond, surfline }: { cond: ImageConditions | nul
       {placed
         .slice()
         .reverse() // draw priority-first entries last = on top
-        .map((e) => {
+        .map((e, i, arr) => {
           const pos = polar(e.direction, RING_R);
-          const label = polar(e.direction, LABEL_R);
+          /*
+           * Labels sit at the arrow tip (the user's preference). When two
+           * arrows point almost the same way they would print on top of each
+           * other, so step the later one inward — the only case where a
+           * label leaves the fixed radius.
+           */
+          let r = LABEL_R;
+          for (let j = 0; j < i; j++) {
+            if (angularDistance(e.direction, arr[j].direction) < 22) r -= 9;
+          }
+          const label = polar(e.direction, Math.max(10, r));
           return (
             <g key={e.key} opacity={e.key === 'windsea' ? 0.85 : 1}>
               <g transform={`translate(${pos.x} ${pos.y}) rotate(${(e.direction + 180) % 360})`}>

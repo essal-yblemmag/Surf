@@ -433,14 +433,39 @@
   flex-shrink: 0;
 }
 
+/* Name on its own line above the badges: a wrapped two-word name used to
+   run under the "not analyzed" text sitting beside it. */
 .spot-card__name {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   flex: 1;
   min-width: 0;
   font-weight: 600;
-  flex-wrap: wrap;
+}
+
+.spot-card__name > span:first-child {
+  line-height: 1.15;
+}
+
+.spot-card__count {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+@media (max-width: 420px) {
+  .spot-card {
+    gap: 10px;
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+
+  .spot-card__cover,
+  .avatar {
+    width: 42px;
+    height: 42px;
+  }
 }
 
 .secret-badge {
@@ -1408,8 +1433,35 @@
   text-transform: uppercase;
   color: var(--muted);
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
+  /* "SECONDARY" + the SURFLINE tag overflowed a ~110px phone column. */
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .cond__grid {
+    gap: 6px;
+  }
+
+  .train-card {
+    padding: 9px 8px;
+    gap: 5px;
+  }
+
+  .train-card__label {
+    font-size: 9.5px;
+    letter-spacing: 0.4px;
+  }
+
+  .train-card__value {
+    font-size: 18px;
+  }
+
+  .train-card__other {
+    font-size: 10.5px;
+  }
 }
 
 .train-card__tag {
@@ -2641,14 +2693,56 @@
   gap: 4px;
 }
 
+/* Tide summary and the three mark buttons share one line. */
+.tidecurve__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .tidecurve__head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
   text-align: left;
   padding: 4px 0;
   color: var(--text);
+}
+
+.markacts {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.markacts__btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.markacts__btn.is-on {
+  color: #e0a800;
+  background: rgb(247 209 84 / 0.16);
+}
+
+/* A written note shows on the pen itself, so no separate text field is needed. */
+.markacts__btn.has-note {
+  color: var(--accent);
+  background: rgb(15 111 182 / 0.12);
+}
+
+.markbar {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .tidecurve__key {
@@ -2716,6 +2810,18 @@
 .tidecurve__desc {
   font-size: 12.5px;
   color: var(--text);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow phones: drop the "high in 4.3 h" tail rather than squeeze the row. */
+@media (max-width: 420px) {
+  .tidecurve__desc em {
+    display: none;
+  }
 }
 
 .tidecurve__desc em {
@@ -2845,19 +2951,34 @@
   padding: 2px 2px 8px;
 }
 
+.scrubber__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .scrubber__slider {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   accent-color: var(--accent);
   height: 26px;
   cursor: pointer;
 }
 
-.scrubber__ends {
-  display: flex;
-  justify-content: space-between;
+/* Fixed width so the track never shifts as the values change; sized for the
+   widest label the sorts produce ("1234 kW/m"). */
+.scrubber__end {
+  flex: 0 0 62px;
   color: var(--muted);
-  font-size: 13px;
-  margin-top: -4px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scrubber__end--right {
+  text-align: right;
 }
 
 .strip {
@@ -2959,6 +3080,19 @@
   gap: 7px;
   color: var(--muted);
   font-size: 13.5px;
+  min-width: 0;
+}
+
+/* On a phone the label wrapped to two lines and pushed the select off-screen. */
+@media (max-width: 420px) {
+  .scrubber__sort span {
+    display: none;
+  }
+
+  .scrubber__sort select {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
 }
 
 .scrubber__sort select {

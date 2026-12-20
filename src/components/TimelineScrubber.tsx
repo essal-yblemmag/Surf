@@ -22,18 +22,24 @@ export function TimelineScrubber({
   const max = Math.max(0, items.length - 1);
   return (
     <div className="scrubber">
-      <input
-        className="scrubber__slider"
-        type="range"
-        min={0}
-        max={max}
-        value={Math.min(index, max)}
-        onChange={(e) => onIndex(Number(e.target.value))}
-        disabled={items.length === 0}
-      />
-      <div className="scrubber__ends">
-        <span>{endLabels.left}</span>
-        <span>{endLabels.right}</span>
+      {/*
+        One line: value at each end of the track, so the range being scrubbed
+        reads without the labels costing a row of their own. The end cells are
+        fixed-width so the track doesn't jump as the values change — sized for
+        the widest label, which is energy ("1234 kW/m").
+      */}
+      <div className="scrubber__row">
+        <span className="scrubber__end">{endLabels.left}</span>
+        <input
+          className="scrubber__slider"
+          type="range"
+          min={0}
+          max={max}
+          value={Math.min(index, max)}
+          onChange={(e) => onIndex(Number(e.target.value))}
+          disabled={items.length === 0}
+        />
+        <span className="scrubber__end scrubber__end--right">{endLabels.right}</span>
       </div>
       {filmstrip}
       <div className="scrubber__controls">

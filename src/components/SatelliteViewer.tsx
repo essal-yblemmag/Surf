@@ -150,7 +150,9 @@ export function SatelliteViewer({ spot, focusItemId, onFocusHandled }: ViewerPro
   }, [spot.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const kept = useMemo(() => items.filter((i) => i.screen?.verdict === 'keep'), [items]);
-  const [sortMode, setSortMode] = useState<SortMode>('date');
+  // Energy by default: the biggest, cleanest days first is what you open a
+  // spot to see. (Date still wins when jumping to a specific image.)
+  const [sortMode, setSortMode] = useState<SortMode>('energy');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -383,6 +385,51 @@ export function SatelliteViewer({ spot, focusItemId, onFocusHandled }: ViewerPro
   }, [sorted]);
 
   const current: SatItem | null = sorted[Math.min(index, sorted.length - 1)] ?? null;
+  const hasNote = !!(current && marks[current.id]?.note);
+  const markActions = current ? (
+    <div className="markacts">
+      <button
+        className={`markacts__btn${starredIds.has(current.id) ? ' is-on' : ''}`}
+        onClick={() => {
+          const id = current.id;
+          void saveMark(spot.id, id, { star: !starredIds.has(id) }).then(setMarks);
+        }}
+        title="Mark this as a firing day"
+        aria-label="Star this image"
+      >
+        ★
+      </button>
+      <button
+        className={`markacts__btn${spot.coverItemId === current.id ? ' is-on' : ''}`}
+        onClick={() => void updateSpot(spot.id, { coverItemId: spot.coverItemId === current.id ? undefined : current.id })}
+        title={spot.coverItemId === current.id ? 'Cover image on Home — tap to unset' : 'Use as the cover image on Home'}
+        aria-label="Use as cover image"
+      >
+        📌
+      </button>
+      <button
+        className={`markacts__btn${hasNote ? ' has-note' : ''}`}
+        onClick={() => setNoteOpen(true)}
+        title={hasNote ? marks[current.id].note : 'Add a note'}
+        aria-label="Add a note"
+      >
+        ✎
+      </button>
+      {current.source === 'user' && (
+        <button
+          className="markacts__btn"
+          title="Remove this photo"
+          aria-label="Remove this photo"
+          onClick={() => {
+            if (window.confirm('Remove this photo from the timeline?')) void removeUserPhoto(spot, current.id);
+          }}
+        >
+          🗑
+        </button>
+      )}
+    </div>
+  ) : null;
+
   const currentSurfline = hasSurflineData(current?.surfline) ? current!.surfline! : null;
   const shownSurfline = swellSource === 'surfline' ? currentSurfline : null;
   currentIdRef.current = current?.id ?? null;
@@ -581,49 +628,9 @@ export function SatelliteViewer({ spot, focusItemId, onFocusHandled }: ViewerPro
         )}
       </div>
 
-      {current && tideFit && <TideCurve fit={tideFit} captureIso={current.datetime} />}
-
-      {current && (
-        <div className="markbar">
-          <button
-            className={`markbar__star${starredIds.has(current.id) ? ' is-on' : ''}`}
-            onClick={() => {
-              const id = current.id;
-              void saveMark(spot.id, id, { star: !starredIds.has(id) }).then(setMarks);
-            }}
-            title="Mark this as a firing day"
-          >
-            ★
-          </button>
-          <button
-            className={`markbar__cover${spot.coverItemId === current.id ? ' is-on' : ''}`}
-            onClick={() =>
-              void updateSpot(spot.id, { coverItemId: spot.coverItemId === current.id ? undefined : current.id })
-            }
-            title={spot.coverItemId === current.id ? 'This is the cover image on Home — tap to unset' : 'Use as the cover image on Home'}
-          >
-            📌
-          </button>
-          <button className="markbar__note" onClick={() => setNoteOpen(true)}>
-            {marks[current.id]?.note ? (
-              <span className="markbar__note-text">✎ {marks[current.id].note}</span>
-            ) : (
-              <span className="markbar__note-add">✎ add note</span>
-            )}
-          </button>
-          {current.source === 'user' && (
-            <button
-              className="markbar__cover markbar__trash"
-              title="Remove this photo"
-              onClick={() => {
-                if (window.confirm('Remove this photo from the timeline?')) void removeUserPhoto(spot, current.id);
-              }}
-            >
-              🗑
-            </button>
-          )}
-        </div>
-      )}
+      {/* Star, pin and note ride on the tide line — three icons, no extra row. */}
+      {current && tideFit && <TideCurve fit={tideFit} captureIso={current.datetime} actions={markActions} />}
+      {current && !tideFit && <div className="markbar">{markActions}</div>}
 
       <div className="filterbar">
         <button className="filterbar__toggle" onClick={() => setShowFilters((s) => !s)}>
